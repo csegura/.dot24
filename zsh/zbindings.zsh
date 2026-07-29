@@ -67,4 +67,8 @@ bindkey "^[s"  	    sudo-command-line
 to-history() { print -S $BUFFER ; BUFFER= }
 zle -N to-history
 bindkey '^o' to-history
+
+copy-buffer-to-clipboard() { print -rn -- "$BUFFER" | xclip -selection clipboard 2>/dev/null }
+zle -N copy-buffer-to-clipboard
+bindkey '^y' copy-buffer-to-clipboard
 bindkey '^E' fm-widget
