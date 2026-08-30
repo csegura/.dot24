@@ -73,6 +73,7 @@ alias showcolors='for x in {0..8}; do for i in {30..37}; do for a in {40..47}; d
 
 # wsl
 alias o="cmd.exe /c start"
+alias ocsv='~/.dotfiles/misc/wsl/csv-excel.sh'
 
 # docker
 alias dk='docker'
@@ -85,6 +86,9 @@ alias dkp='~/.dotfiles/misc/docker/docker-prune.sh'
 
 # server backup
 alias sbak='~/.dotfiles/misc/backup/server-backup.sh'
+
+# energy report
+alias energy='~/.dotfiles/misc/energy/energy-report.sh'
 
 # btop
 alias top='btop'
