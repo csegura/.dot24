@@ -2,9 +2,10 @@ autoload -U compinit
 # Rebuild completion cache at most once per day for faster startup
 if [[ -n ${ZDOTDIR:-$HOME}/.zcompdump(#qN.mh+24) ]]; then
   compinit
+  touch "${ZDOTDIR:-$HOME}/.zcompdump" 2>/dev/null
 else
   compinit -C
-fi                                                                                       
+fi
 zmodload -i zsh/complist
 
 setopt AUTO_LIST
