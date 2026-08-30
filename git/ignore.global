@@ -46,3 +46,5 @@ trash
 .vscode-test
 sftp-config.json
 .nvimrc
+
+**/.claude/settings.local.json
