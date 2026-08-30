@@ -9,7 +9,7 @@ sudo apt install \
   unzip \
   psmisc \
   htop \
-  7z \
+  7zip \
   bc \
   jq \
   tmux  
