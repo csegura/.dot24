@@ -18,6 +18,9 @@ export MANROFFOPT="-c"
 export GREP_COLORS='ms=01;34:mc=01;34:sl=:cx=:fn=35:ln=32:bn=32:se=36'
 
 # fzf
+# fzf's file picker opens on "**<TAB>" (fzf's own default, set explicitly for clarity)
+export FZF_COMPLETION_TRIGGER='**'
+
 export FZF_DEFAULT_COMMAND="fdfind \
 --strip-cwd-prefix \
 --hidden \
