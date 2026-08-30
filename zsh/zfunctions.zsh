@@ -493,6 +493,25 @@ gconflict() {
   fi
 }
 
+
+kill-path-word() {
+  local pos=$(( CURSOR - 1 ))
+  while (( pos > 0 )) && [[ $BUFFER[pos] == ' ' ]]; do (( pos-- )); done               # skip trailing spaces
+  while (( pos > 0 )) && [[ $BUFFER[pos] != / && $BUFFER[pos] != ' ' ]]; do (( pos-- )); done  # find previous "/" or " "
+  CUTBUFFER=$BUFFER[pos+1,CURSOR]
+  BUFFER=$BUFFER[1,pos]$BUFFER[CURSOR+1,-1]
+  CURSOR=pos
+}
+
+kill-path-word-forward() {
+  local pos=$(( CURSOR + 1 ))
+  local len=$#BUFFER
+  while (( pos <= len )) && [[ $BUFFER[pos] != / && $BUFFER[pos] != ' ' ]]; do (( pos++ )); done
+  CUTBUFFER=$BUFFER[CURSOR+1,pos-1]
+  BUFFER=$BUFFER[1,CURSOR]$BUFFER[pos,-1]
+}
+
+
 # Docker
 
 # New function for bash entry

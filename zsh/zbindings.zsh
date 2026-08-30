@@ -1,5 +1,6 @@
 # Keyboard vi-mode
-bindkey -v
+# bindkey -v
+bindkey -e
 export KEYTIMEOUT=10
 
 # setup key accordingly
@@ -27,7 +28,9 @@ zle -N backwards-delete-part
 # Improve delete movements
 bindkey "^[^H" 	    backwards-delete-part  # urxvt: Alt+BackSpace
 bindkey "^H" 	    backward-delete-char  # C-H: Backspace
-bindkey "^[[3^"     delete-word  # urxvt: C-delete
+zle -N kill-path-word-forward
+bindkey "^[[3^"     kill-path-word-forward  # urxvt: C-delete
+bindkey "^[[3;5~"   kill-path-word-forward  # xterm/VTE (Windows Terminal, WSL): C-delete
 bindkey "^[[3"      delete-word  # urxvt: Alt-delete
 bindkey '^U'        backward-kill-line
 bindkey '^K'        kill-line
@@ -41,6 +44,26 @@ bindkey "^[[1;5C"   forward-word
 # others urxvt
 bindkey "^[Od"	    backward-word
 bindkey "^[Oc"	    forward-word
+
+# Ctrl+Shift Left/Right: jump to previous/next "/"
+backward-slash() {
+  local pos=$(( CURSOR - 1 ))
+  while (( pos > 0 )) && [[ $BUFFER[pos] != / ]]; do (( pos-- )); done
+  CURSOR=$pos
+}
+zle -N backward-slash
+
+forward-slash() {
+  local pos=$(( CURSOR + 2 ))
+  local len=$#BUFFER
+  while (( pos <= len )) && [[ $BUFFER[pos] != / ]]; do (( pos++ )); done
+  (( pos > len )) && pos=$(( len + 1 ))
+  CURSOR=$(( pos - 1 ))
+}
+zle -N forward-slash
+
+bindkey "^[[1;6D" backward-slash
+bindkey "^[[1;6C" forward-slash
 
 # History search 
 autoload -U    up-line-or-beginning-search
@@ -61,6 +84,11 @@ bindkey -M menuselect 'l' vi-forward-char
 # Uncomment if no fzf
 #bindkey "^r" 	      history-incremental-search-backward
 
+# Kill path word ESC+Del
+zle -N kill-path-word
+bindkey "^[^[[3~" kill-path-word
+
+
 # Sudo a command
 bindkey "^[s"  	    sudo-command-line 
 
@@ -72,3 +100,4 @@ copy-buffer-to-clipboard() { print -rn -- "$BUFFER" | xclip -selection clipboard
 zle -N copy-buffer-to-clipboard
 bindkey '^y' copy-buffer-to-clipboard
 bindkey '^E' fm-widget
+
