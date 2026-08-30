@@ -87,9 +87,10 @@ export PATH="$HOME/.local/bin:$PATH"
 
 # bun
 export BUN_INSTALL="$HOME/.bun"
-export PATH="$BUN_INSTALL/bin:$PATH"
+# Always guard PATH additions like this — check the dir exists before adding it
+[ -d "$BUN_INSTALL" ] && export PATH="$BUN_INSTALL/bin:$PATH"
 
+[ -f "$HOME/.local/bin/env" ] && . "$HOME/.local/bin/env"
 
-
-
-. "$HOME/.local/bin/env"
+# opencode
+[ -d "$HOME/.opencode/bin" ] && export PATH="$HOME/.opencode/bin:$PATH"
