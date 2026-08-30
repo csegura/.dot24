@@ -43,6 +43,17 @@ check_symlink "$HOME/.tmux.conf" "$DOTFILES/tmux/tmux.conf"
 check_symlink "$HOME/.gitconfig" "$DOTFILES/git/.gitconfig"
 echo ""
 
+echo "Windows Terminal (via /mnt/c)"
+WT_USER="${WT_WINDOWS_USER:-$(whoami)}"
+WT_SETTINGS="/mnt/c/Users/$WT_USER/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json"
+if [[ -e "$WT_SETTINGS" ]]; then
+  check_symlink "$WT_SETTINGS" "$DOTFILES/recipes/windows-terminal/settings.json"
+else
+  echo -e "  [${FAIL}] $WT_SETTINGS (not found — set WT_WINDOWS_USER if the Windows username differs)"
+  ((errors++))
+fi
+echo ""
+
 echo "Required tools"
 for cmd in zsh fzf fdfind batcat zoxide vim git tmux btop docker; do
   check "$cmd" command -v "$cmd"

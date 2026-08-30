@@ -138,7 +138,7 @@ Tailscale
   tsip          tailscale ip -4
 ```
 
-### Keyboard (vi-mode)
+### Keyboard
 
 ```
 History
@@ -162,7 +162,8 @@ Movement (insert mode)
 Editing
   Alt+Backspace backwards-delete-part
   Ctrl+H        backward-delete-char
-  Ctrl+Delete   delete-word
+  Ctrl+Delete   kill-path-word-forward (delete to next "/" or space)
+  Esc+Delete    kill-path-word (delete back to previous "/" or space)
   Alt+Delete    delete-word
   Ctrl+U        backward-kill-line
   Ctrl+K        kill-line
@@ -298,6 +299,33 @@ Completion
 Command
   :Sw           Save as sudo
 ```
+
+## Windows Terminal
+
+Covers `defaultProfile` (opens straight into WSL), the `Nord` color scheme
+(matching `.Xdefaults`), JetBrains Mono font on the WSL profiles, and a few
+custom keybindings (`alt+h/j/k/l` pane focus, alongside copy/paste/find/split).
+Also sends the proper `ctrl+delete` VT sequence (`[3;5~`) explicitly —
+WT's default doesn't distinguish it from plain Delete, which zsh's
+`kill-path-word-forward` widget relies on to work.
+
+Config lives at `recipes/windows-terminal/settings.json` and is the single
+source of truth — the real Windows Terminal `settings.json` is symlinked to it.
+
+**One-time setup (Windows side, PowerShell as Administrator, or with
+Developer Mode enabled for a non-elevated link):**
+
+```powershell
+$distro = "Ubuntu"  # your WSL distro name, check with `wsl -l`
+$target = "\\wsl$\$distro\home\romheat\.dotfiles\recipes\windows-terminal\settings.json"
+$link = "$env:LOCALAPPDATA\Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json"
+Remove-Item $link -Force  # back up first if you want to keep the current one
+New-Item -ItemType SymbolicLink -Path $link -Target $target
+```
+
+`check.sh` verifies the link from the WSL side via `/mnt/c/Users/<user>/...`;
+if your Windows username differs from your WSL username, set
+`WT_WINDOWS_USER` before running it.
 
 ## Utils
 

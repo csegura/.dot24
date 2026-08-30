@@ -1,0 +1,224 @@
+{
+    "$help": "https://aka.ms/terminal-documentation",
+    "$schema": "https://aka.ms/terminal-profiles-schema",
+    "actions":
+    [
+        {
+            "command":
+            {
+                "action": "copy",
+                "singleLine": false
+            },
+            "id": "User.copy.644BA8F2"
+        },
+        {
+            "command":
+            {
+                "action": "sendInput",
+                "input": "\u001b[3;5~"
+            },
+            "id": "User.sendInput.CtrlDelete"
+        },
+        {
+            "command": "paste",
+            "id": "User.paste"
+        },
+        {
+            "command": "find",
+            "id": "User.find"
+        },
+        {
+            "command":
+            {
+                "action": "splitPane",
+                "split": "auto",
+                "splitMode": "duplicate"
+            },
+            "id": "User.splitPane.A6751878"
+        },
+        {
+            "command":
+            {
+                "action": "moveFocus",
+                "direction": "left"
+            },
+            "id": "User.moveFocus.Left"
+        },
+        {
+            "command":
+            {
+                "action": "moveFocus",
+                "direction": "right"
+            },
+            "id": "User.moveFocus.Right"
+        },
+        {
+            "command":
+            {
+                "action": "moveFocus",
+                "direction": "up"
+            },
+            "id": "User.moveFocus.Up"
+        },
+        {
+            "command":
+            {
+                "action": "moveFocus",
+                "direction": "down"
+            },
+            "id": "User.moveFocus.Down"
+        }
+    ],
+    "copyFormatting": "none",
+    "copyOnSelect": false,
+    "defaultProfile": "{32bf89ef-7b42-497c-a2e5-2e0d6be150d1}",
+    "keybindings":
+    [
+        {
+            "id": "User.copy.644BA8F2",
+            "keys": "ctrl+c"
+        },
+        {
+            "id": "User.sendInput.CtrlDelete",
+            "keys": "ctrl+delete"
+        },
+        {
+            "id": "User.paste",
+            "keys": "ctrl+v"
+        },
+        {
+            "id": "User.find",
+            "keys": "ctrl+shift+f"
+        },
+        {
+            "id": "User.splitPane.A6751878",
+            "keys": "alt+shift+d"
+        },
+        {
+            "id": "User.moveFocus.Left",
+            "keys": "alt+h"
+        },
+        {
+            "id": "User.moveFocus.Right",
+            "keys": "alt+l"
+        },
+        {
+            "id": "User.moveFocus.Up",
+            "keys": "alt+k"
+        },
+        {
+            "id": "User.moveFocus.Down",
+            "keys": "alt+j"
+        }
+    ],
+    "newTabMenu":
+    [
+        {
+            "type": "remainingProfiles"
+        }
+    ],
+    "profiles":
+    {
+        "defaults": {},
+        "list":
+        [
+            {
+                "commandline": "%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+                "guid": "{61c54bbd-c2c6-5271-96e7-009a87ff44bf}",
+                "hidden": false,
+                "name": "Windows PowerShell"
+            },
+            {
+                "commandline": "%SystemRoot%\\System32\\cmd.exe",
+                "guid": "{0caa0dad-35be-5f56-a8ff-afceeeaa6101}",
+                "hidden": false,
+                "name": "S\u00edmbolo del sistema"
+            },
+            {
+                "guid": "{b453ae62-4e3d-5e58-b989-0a998ec441b8}",
+                "hidden": false,
+                "name": "Azure Cloud Shell",
+                "source": "Windows.Terminal.Azure"
+            },
+            {
+                "guid": "{574e775e-4f2a-5b96-ac1e-a2962a402336}",
+                "hidden": false,
+                "name": "PowerShell",
+                "source": "Windows.Terminal.PowershellCore"
+            },
+            {
+                "commandline": "C:\\Windows\\System32\\wsl.exe",
+                "colorScheme": "Nord",
+                "cursorShape": "filledBox",
+                "font":
+                {
+                    "face": "JetBrains Mono",
+                    "size": 10
+                },
+                "guid": "{32bf89ef-7b42-497c-a2e5-2e0d6be150d1}",
+                "hidden": false,
+                "name": "wsl",
+                "startingDirectory": "e:\\prj"
+            },
+            {
+                "colorScheme": "Nord",
+                "font":
+                {
+                    "face": "JetBrains Mono",
+                    "size": 10,
+                    "weight": "semi-light"
+                },
+                "guid": "{d4ffdf16-b7e7-56d9-9c81-57a18d3470b9}",
+                "hidden": false,
+                "icon": "E:\\prj\\data\\terminal.ico",
+                "name": ">$ WSL",
+                "source": "Microsoft.WSL"
+            },
+            {
+                "guid": "{2ece5bfe-50ed-5f3a-ab87-5cd4baafed2b}",
+                "hidden": false,
+                "name": "Git Bash",
+                "source": "Git"
+            },
+            {
+                "guid": "{33a2b0ee-f520-550e-aaa2-90360b803315}",
+                "hidden": false,
+                "name": "Developer Command Prompt for VS 2022",
+                "source": "Windows.Terminal.VisualStudio"
+            },
+            {
+                "guid": "{4820fde5-8c3f-5f2e-9193-b2301144e920}",
+                "hidden": false,
+                "name": "Developer PowerShell for VS 2022",
+                "source": "Windows.Terminal.VisualStudio"
+            }
+        ]
+    },
+    "schemes":
+    [
+        {
+            "name": "Nord",
+            "background": "#000000",
+            "foreground": "#D8DEE9",
+            "cursorColor": "#D8DEE9",
+            "selectionBackground": "#4C566A",
+            "black": "#2E3440",
+            "brightBlack": "#3B4252",
+            "red": "#BF616A",
+            "brightRed": "#BF616A",
+            "green": "#A3BE8C",
+            "brightGreen": "#A3BE8C",
+            "yellow": "#EBCB8B",
+            "brightYellow": "#EBCB8B",
+            "blue": "#81A1C1",
+            "brightBlue": "#81A1C1",
+            "purple": "#B48EAD",
+            "brightPurple": "#B48EAD",
+            "cyan": "#88C0D0",
+            "brightCyan": "#8FBCBB",
+            "white": "#E5E9F0",
+            "brightWhite": "#ECEFF4"
+        }
+    ],
+    "themes": []
+}
