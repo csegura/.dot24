@@ -230,6 +230,8 @@ fm() {
                   --bind='ctrl-q:abort' \
                   --bind='ctrl-d:change-prompt(Directories> )+reload(find * -type d)' \
                   --bind='ctrl-f:change-prompt(Files> )+reload(find * -type f)' \
+                  --bind='alt-up:preview-half-page-up' \
+                  --bind='alt-down:preview-half-page-down' \
                   "${pos_opts[@]}" \
                   --prompt='> '
         )

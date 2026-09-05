@@ -5,6 +5,13 @@ function cpu() {
 function mem() {
   free | grep Mem | awk -v OFMT='%.4g' '{print(100*($3/$2))}'
 }
-echo "$(cpu)%] $(mem)%]"
+function ipv4() {
+  hostname -I | tr ' ' '\n' | grep -v ':' | tr '\n' ' '
+}
+if [[ "$1" == "ipv4" ]]; then
+  ipv4
+else
+  echo "$(cpu)%] $(mem)%]"
+fi
 
 
