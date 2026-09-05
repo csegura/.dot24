@@ -201,20 +201,41 @@ fm() {
     local dir="${1:-.}"
     dir="$(realpath "$dir")"
 
-    local selection key file
+    local selection key file file_plain prev_name=""
+    local -a plain_arr color_arr pos_opts
+    local listing idx target fzf_opts
+    # --height forces fzf out of fullscreen/alt-screen mode, which can leave the
+    # raw piped input visible on screen if the finder is aborted mid-render.
+    fzf_opts="$(print -r -- "$FZF_DEFAULT_OPTS" | sed -E 's/--height(=[^ ]*| +[^ ]*)//')"
+
     while true; do
+        plain_arr=("${(f)$(command ls -Ap --color=never "$dir")}")
+        color_arr=("${(f)$(command ls -Ap --color=always "$dir")}")
+
+        idx=0
+        [[ -n "$prev_name" ]] && idx=${plain_arr[(i)$prev_name]}
+
+        pos_opts=()
+        # +1 to account for the leading ".." line prepended below
+        (( idx >= 1 && idx <= ${#plain_arr} )) && pos_opts=(--bind="load:pos($((idx + 1)))")
+
+        listing=".."$'\n'"$(print -rl -- "${color_arr[@]}")"
+
         selection=$(
-            { echo ".."; ls -Ap "$dir"; } \
-            | fzf --header="$dir" \
-                  --preview="batcat --style=numbers --color=always --line-range :500 '$dir/{}'  2>/dev/null" \
+            print -r -- "$listing" \
+            | FZF_DEFAULT_OPTS="$fzf_opts" fzf --header="$dir" \
+                  --ansi \
+                  --preview="if [[ -d '$dir/{}' ]]; then command ls -Ap --color=always '$dir/{}'; else batcat --style=numbers --color=always --line-range :500 '$dir/{}' 2>/dev/null; fi" \
                   --expect='ctrl-e,ctrl-x' \
                   --bind='ctrl-q:abort' \
                   --bind='ctrl-d:change-prompt(Directories> )+reload(find * -type d)' \
                   --bind='ctrl-f:change-prompt(Files> )+reload(find * -type f)' \
+                  "${pos_opts[@]}" \
                   --prompt='> '
         )
         key="${selection%%$'\n'*}"
         file="${selection##*$'\n'}"
+        file_plain="$(print -r -- "$file" | sed -E 's/\x1b\[[0-9;]*m//g')"
 
         [[ -z "$file" ]] && return
 
@@ -224,13 +245,22 @@ fm() {
         fi
 
         if [[ "$key" == "ctrl-e" ]]; then
-            local target="$dir/$file"
+            target="$dir/$file_plain"
             [[ -f "$target" ]] && "${EDITOR:-vim}" "$target" < /dev/tty
             continue
         fi
 
-        local target="$dir/$file"
-        [[ -d "$target" ]] && dir="$(realpath "$target")"
+        if [[ "$file_plain" == ".." ]]; then
+            prev_name="$(basename "$dir")/"
+            dir="$(realpath "$dir/..")"
+            continue
+        fi
+
+        target="$dir/$file_plain"
+        if [[ -d "$target" ]]; then
+            prev_name=""
+            dir="$(realpath "$target")"
+        fi
     done
 }
 
