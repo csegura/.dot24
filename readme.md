@@ -116,6 +116,7 @@ Tools
   man           fzf man page browser (no args)
   lcolors       Show terminal colors
   timer         Toggle command timer in RPROMPT
+  bell          Ring terminal bell (chain: long_cmd; bell)
   top           btop
 
 System
@@ -251,13 +252,16 @@ Splits / Navigation
   ,v            Vertical split
   ,h            Horizontal split
   C-h/j/k/l    Navigate splits
+  Tab           Cycle to next split
+  Shift-Tab     Cycle to previous split
   gn            Buffer next
   gp            Buffer previous
   gd            Buffer delete
 
 Navigation concepts
   Ctrl+O        Jump back (after gf, searches, etc.)
-  Ctrl+I        Jump forward
+  (Ctrl+I / Tab jump-forward is overridden by split-cycling above —
+   Tab and Ctrl+I are the same keycode in terminal vim)
   gn / gp / gd  Buffer next / prev / delete (custom)
   C-h/j/k/l    Navigate splits (custom)
   gt / gT       Next / prev tab (built-in)
@@ -326,6 +330,15 @@ New-Item -ItemType SymbolicLink -Path $link -Target $target
 `check.sh` verifies the link from the WSL side via `/mnt/c/Users/<user>/...`;
 if your Windows username differs from your WSL username, set
 `WT_WINDOWS_USER` before running it.
+
+## Sync local tools to another server
+
+`recipes/sync-local-tools.sh user@host [-n|--dry-run] [-v|--verbose]` pushes
+the personal CLI tools in `~/.local/bin` (`qnot`, `qnotes`, `qgpt`, `qgit`,
+`agent-log`, `minicalc`, `miniword`, `remd`) plus their config files/dirs
+(`~/.env.qnotes`, `~/.config/{qgpt,qgit,remd}/`, `~/.config/.env.{minicalc,miniword}`)
+to a target server over rsync/ssh, preserving relative paths. Missing
+local files are skipped with a warning rather than failing the whole run.
 
 ## Utils
 

@@ -70,6 +70,7 @@ alias gl='git log --date=short --format="%C(green)%C(bold)%cd %C(auto)%h%d %s (%
 
 # colors
 alias showcolors='for x in {0..8}; do for i in {30..37}; do for a in {40..47}; do echo -ne "\e[$x;$i;$a""m\\\e[$x;$i;$a""m\e[0;37;40m "; done; echo; done; done; echo ""'
+alias bell="printf '\a'"
 
 # wsl
 alias o="cmd.exe /c start"
@@ -109,4 +110,11 @@ alias jcf='sudo journalctl -fu'   # follow a unit: jcf caddy
 alias ts='tailscale'
 alias tss='tailscale status'
 alias tsip='tailscale ip -4'
+
+# quicks
+alias ql='agent-log'
+alias qg='qgit'
+alias qn='qnotes'
+alias qc='qgpt'
+alias nvim='/snap/bin/nvim'
 

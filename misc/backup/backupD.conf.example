@@ -1,0 +1,31 @@
+# backupD.conf.example — machine-specific config for backupD.sh
+# ------------------------------------------------------------------
+# Copy this file to ONE of these locations and edit it:
+#   ~/.config/backup/backupD.conf   (recommended — outside git)
+#   <script_dir>/backupD.conf       (gitignored)
+# ------------------------------------------------------------------
+
+# Destination — local disk mount (REMOTE="") or remote SSH host
+# Local: leave REMOTE empty; DEST_BASE is a local path (e.g. a mounted USB disk)
+# Remote: set REMOTE="user@host"; DEST_BASE is the path on the remote host
+REMOTE=""
+DEST_BASE="/mnt/d/backup"
+# SSH_KEY="${HOME}/.ssh/nikita"   # only needed when REMOTE is set
+
+# How many snapshots to keep per source (oldest are pruned)
+KEEP_SNAPSHOTS=30
+
+# Override excludes file if needed (defaults to backup-excludes.txt next to the script)
+# EXCLUDES_FILE="${HOME}/.config/backup/backup-excludes.txt"
+
+# Override lock/log locations (useful if running from multiple machines simultaneously)
+# LOCK_FILE="/tmp/backup-acr-$(hostname).lock"
+# LOG_DIR="${HOME}/.local/share/backup-logs"
+
+# Sources: "dest_name:absolute_local_path"
+# dest_name  — subfolder created under DEST_BASE
+# local_path — absolute path to back up on this machine
+SOURCES=(
+  "backup-home:${HOME}"
+  "backup-prj:/mnt/e/prj"
+)

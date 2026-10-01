@@ -77,6 +77,10 @@ check_package unzip                     # for unziping files
 check_package rgrc                      # rusty generic colouriser
 check_package btop                      # better top (htop alternative)
 
+check_package ripgrep                   # better grep
+check_package sd                        # better sed
+
+
 # install rgrc (https://github.com/lazywalker/rgrc)
 # NOTE: curl-pipe-sh pattern — review script before running
 curl -sS https://raw.githubusercontent.com/lazywalker/rgrc/master/script/install.sh | sudo sh -s -- --yes

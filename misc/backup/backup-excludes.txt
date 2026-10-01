@@ -1,6 +1,10 @@
 # backup-excludes.txt — rsync exclude patterns for backup.sh
 # Lines starting with # are comments. Blank lines are ignored.
 
+.npm/
+.shiv/
+.cache/
+node_modules/
 dev_modules/
 venv/
 .venv/

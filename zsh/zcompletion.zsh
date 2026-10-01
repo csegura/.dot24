@@ -8,6 +8,44 @@ else
 fi
 zmodload -i zsh/complist
 
+# `make <TAB>`: list targets with their `## description` comment (same
+# convention `mk()` in zfunctions.zsh reads), falling back to the bare
+# name when a target has none. Bound explicitly via `compdef` (not via
+# fpath+autoload) because Ubuntu's zsh ships a precompiled digest
+# (/usr/share/zsh/functions/Completion/Unix.zwc) covering the system
+# `_make` — digests take priority over a same-named plain-text function
+# file placed earlier in fpath, so shadowing by filename doesn't work;
+# binding a distinctly-named function via compdef sidesteps that entirely.
+_make_target_completion() {
+  setopt local_options extended_glob
+
+  local -a files=(Makefile makefile GNUmakefile)
+  local file
+  for file in $files; do
+    [[ -r $file ]] && break
+    file=''
+  done
+
+  [[ -z $file ]] && return 1
+
+  local -a targets
+  local line name desc
+  while IFS= read -r line; do
+    if [[ $line == ([a-zA-Z0-9_-]##):*'##'* ]]; then
+      name=${line%%:*}
+      desc=${line#*'##'}
+      desc=${desc## }
+      targets+=("${name}:${desc}")
+    elif [[ $line == ([a-zA-Z0-9_-]##):* ]]; then
+      name=${line%%:*}
+      targets+=("${name}")
+    fi
+  done < $file
+
+  _describe -t make-targets 'make target' targets
+}
+compdef _make_target_completion make
+
 setopt AUTO_LIST
 setopt AUTO_MENU
 setopt ALWAYS_TO_END

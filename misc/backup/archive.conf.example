@@ -1,0 +1,31 @@
+# archive.conf.example — machine-specific config for archive.sh
+# ------------------------------------------------------------------
+# Copy this file to ONE of these locations and edit it:
+#   ~/.config/backup/archive.conf   (recommended — outside git)
+#   <script_dir>/archive.conf       (gitignored)
+# ------------------------------------------------------------------
+#
+# archive.sh mirrors SOURCES to DEST_BASE and only ever adds/updates files —
+# it never deletes from the destination, even if you delete the source
+# locally. Use it for data you want to keep on the remote forever after
+# freeing local disk space, as opposed to backup.sh's rotating/pruned
+# snapshots.
+
+# Destination — local disk mount (REMOTE="") or remote SSH host
+REMOTE="romheat@adal"
+DEST_BASE="/srv/archive"
+SSH_KEY="${HOME}/.ssh/nikita"   # only needed when REMOTE is set
+
+# Override excludes file if needed (defaults to backup-excludes.txt next to the script)
+# EXCLUDES_FILE="${HOME}/.config/backup/backup-excludes.txt"
+
+# Override lock/log locations
+# LOCK_FILE="/tmp/archive-acr-$(hostname).lock"
+# LOG_DIR="${HOME}/.local/share/backup-logs"
+
+# Sources: "dest_name:absolute_local_path"
+# dest_name  — subfolder created under DEST_BASE on the remote
+# local_path — absolute path to mirror on this machine
+SOURCES=(
+  "acr-archive:/mnt/e/archive"
+)

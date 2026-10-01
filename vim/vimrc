@@ -1,10 +1,15 @@
 " .vimrc
+" Forget compatibility with vi. Must stay first: it resets other options.
+set nocompatible
 set encoding=utf-8
 set termencoding=utf-8
 set runtimepath+=~/.dotfiles/vim
+set runtimepath+=~/.dotfiles/vim/after
 
 " Leader
 let mapleader = ","
+" <Leader> hides the reverse-find motion (,): keep it on backslash
+noremap \ ,
 set backspace=indent,eol,start  " Backspace deletes like most programs in insert mode
 set ruler         " show the cursor position all the time
 set showcmd       " display incomplete commands
@@ -21,17 +26,30 @@ if filereadable(expand("~/.vimrc.bundles"))
 endif
 
 " fzf
-set rtp+=~/.fzf
+if isdirectory(expand('~/.fzf'))
+  set rtp+=~/.fzf
+endif
 let g:fzf_layout = {'down': '~40%'}
 let g:fzf_action = { 'ctrl-t': 'tab split', 'ctrl-x': 'split', 'alt-v': 'vsplit' }
 
-" fzf.vim leader mappings
-nnoremap <leader>f :Files<CR>
-nnoremap <leader>b :Buffers<CR>
-nnoremap <leader>rg :Rg<CR>
-nnoremap <leader>gc :Commits<CR>
-nnoremap <leader>gf :GFiles?<CR>
-nnoremap <leader>l :BLines<CR>
+" fzf.vim leader mappings, defined after plugins load and only when fzf.vim is present
+function! s:MapFzf()
+  if !exists(':Files')
+    return
+  endif
+  nnoremap <leader>f :Files<CR>
+  nnoremap <leader>b :Buffers<CR>
+  nnoremap <leader>rg :Rg<CR>
+  nnoremap <leader>gc :Commits<CR>
+  nnoremap <leader>gf :GFiles?<CR>
+  nnoremap <leader>l :BLines<CR>
+endfunction
+augroup fzf_mappings
+  autocmd!
+  autocmd VimEnter * call s:MapFzf()
+augroup END
+
+nnoremap <leader>e :Explorer
 
 " Switch syntax highlighting on, when the terminal has colors
 " Also switch on highlighting the last used search pattern.
@@ -39,19 +57,11 @@ if (&t_Co > 2 || has("gui_running")) && !exists("syntax_on")
   syntax on
 endif
 
-" Forget compatibility with vi. Who cares.
-set nocompatible  
-
-" Get SID prefix of vimrc (see :h <SID>)
-function! s:SID_PREFIX()
-  return matchstr(expand('<sfile>'), '<SNR>\d\+_')
-endfunction
-
 if $TERM == "xterm-256color"
   set t_Co=256
 endif
 
-set timeout timeoutlen=1000 ttimeoutlen=500
+set timeout timeoutlen=500 ttimeoutlen=10
 
 set showmatch                     " show matching brackets
 if exists("&relativenumber")
@@ -73,28 +83,38 @@ nnoremap <C-j> <C-w>j
 nnoremap <C-k> <C-w>k
 nnoremap <C-l> <C-w>l
 
+" ,w / ,W: cycle to next/previous split (<Tab> is left alone: it equals <C-i>, jump-forward)
+nnoremap <leader>w <C-w>w
+nnoremap <leader>W <C-w>W
+
 " -------------------------------------------------------------------
-" Move line(s) up or down via C-j and C-k respectively
+" Move line(s) up or down: ,j / ,k in Normal mode, J / K in Visual mode
+" (<C-j>/<C-k> are reserved for split navigation; Alt keys are unreliable in WSL terminals)
 " -------------------------------------------------------------------
-" Normal mode
-nnoremap <A-Up> :m .-2<CR>==
-nnoremap <A-Down> :m .+1<CR>==
+nnoremap <leader>j :m .+1<CR>==
+nnoremap <leader>k :m .-2<CR>==
+vnoremap J :m '>+1<CR>gv=gv
+vnoremap K :m '<-2<CR>gv=gv
 
-" Insert mode
-inoremap <C-j> <ESC>:m .+1<CR>==gi
-inoremap <C-k> <ESC>:m .-2<CR>==gi
-
-" Visual mode
-vnoremap <C-j> :m '>+1<CR>gv=gv
-vnoremap <C-k> :m '<-2<CR>gv=gv
-
-au FocusLost * :wa      " save file when Vim loses focus
+" save files when Vim loses focus; silent! skips unnamed and read-only buffers
+augroup focus_save
+  autocmd!
+  autocmd FocusLost * silent! wall
+augroup END
 set hidden              " switch beteen buffers without saving
 
 " With Git who needs backup files?
 set nobackup
 set noswapfile
 set nowritebackup
+
+" Persistent undo compensates for the missing backup and swap files
+let s:undodir = expand('~/.vim/undo')
+if !isdirectory(s:undodir)
+  call mkdir(s:undodir, 'p', 0700)
+endif
+let &undodir = s:undodir
+set undofile
 
 " Set the color scheme
 set background=dark
@@ -113,7 +133,7 @@ set sidescroll=1        " number of cols to scroll at a time
 
 " Miscellaneous
 " toggle listchars on or off
-noremap <Leader>i :set list!<CR>
+nnoremap <Leader>i :set list!<CR>
 
 " Paste mode to prevent autoindentation of pasted lines
 set pastetoggle=<F2>
@@ -121,20 +141,22 @@ set pastetoggle=<F2>
 set clipboard=unnamedplus   " yank and paste with the system clipboard
 
 " show cursorline only in active window
-if has("autocmd")
+set cursorline
+augroup cursorline_active
+  autocmd!
   autocmd WinLeave * set nocursorline
   autocmd WinEnter * set cursorline
-endif
+augroup END
 
 " Map escape to jj -- much faster to reach and type
-imap jj <esc>
+inoremap jj <esc>
 
 " Searching
 set hlsearch            " highlight search results
 set ignorecase          " ignore case when searching
 set smartcase           " ignore case if search string is all lower case, case-sensitve otherwise
 
-" remove search highlighting with <F3>
+" remove search highlighting with ,/
 nnoremap <silent> <leader>/ :nohlsearch<CR>
 
 " -------------------------------------------------------------------
@@ -154,33 +176,39 @@ function! Preserve(command)
 endfunction
 
 " strip whitespace from all lines in file
-nmap _$ :call Preserve("%s/\\s\\+$//e")<CR>
+nnoremap <silent> _$ :call Preserve("%s/\\s\\+$//e")<CR>
 
 " reindent entire file
-nmap _= :call Preserve("normal gg=G")<CR>
+nnoremap <silent> _= :call Preserve("normal gg=G")<CR>
 
 " Splits
-nnoremap <leader>v <C-w>v<C-w>l   " open a vertical split and switch to it (,v)
-nnoremap <leader>h <C-w>s<C-w>j   " open a horizontal split and switch to it (,h)
+" open a vertical split and switch to it (,v)
+nnoremap <leader>v <C-w>v<C-w>l
+" open a horizontal split and switch to it (,h)
+nnoremap <leader>h <C-w>s<C-w>j
 
 " -------------------------------------------------------------------
 " vimrc shortcuts
 " -------------------------------------------------------------------
 " open vimrc in new tab for editing
-nmap <leader>ev :tabedit $MYVIMRC<cr>
+nnoremap <leader>ev :tabedit $MYVIMRC<cr>
 
 " automatically source .vimrc when it is saved (from vimcasts.org #24)
-if has("autocmd")
-  autocmd! bufwritepost .vimrc source $MYVIMRC
-endif
+augroup vimrc_reload
+  autocmd!
+  autocmd BufWritePost vimrc,.vimrc source $MYVIMRC
+augroup END
 
 " reload .vimrc
-map <silent> <leader>V :source ~/.vimrc<CR>:filetype detect<CR>:exe ":echo 'vimrc reloaded'"<CR>
+nnoremap <silent> <leader>V :source ~/.vimrc<CR>:filetype detect<CR>:exe ":echo 'vimrc reloaded'"<CR>
 
 " Run commands that require an interactive shell
-nnoremap <Leader>r :RunInInteractiveShell<Space>
-" Run line under cursor shell
-nnoremap <leader>o :exe '!'.getline('.')<CR> 
+" (command provided by an external bundle)
+if exists(':RunInInteractiveShell') == 2
+  nnoremap <Leader>r :RunInInteractiveShell<Space>
+endif
+" Run the selected lines in bash (explicit selection acts as confirmation)
+vnoremap <silent> <leader>o :w !bash<CR>
 " -------------------------------------------------------------------
 " Command line completion
 " -------------------------------------------------------------------
@@ -202,9 +230,11 @@ inoremap <S-Tab> <C-n>
 " -------------------------------------------------------------------
 " control whitespace preferences based on filetype
 " -------------------------------------------------------------------
-if has("autocmd")
-  " enable file type detection
-  filetype on
+" enable file type detection
+filetype on
+
+augroup ft_settings
+  autocmd!
 
   " syntax of these languages is fussy over tabs Vs spaces
   autocmd FileType make setlocal ts=8 sts=8 sw=8 noexpandtab
@@ -221,8 +251,7 @@ if has("autocmd")
 
   " markdown files
   autocmd BufNewFile,BufRead *.md,*.mkd,*.markdown setfiletype markdown
-  autocmd BufNewFile,BufRead *.md,*.mkd,*.markdown set spell spelllang=en_us
-  autocmd FileType markdown setlocal tw=100
+  " autocmd FileType markdown setlocal spell spelllang=en_us tw=100
 
   " non ruby files related to Ruby
   autocmd BufNewFile,BufRead Gemfile,Gemfile.lock,Guardfile setfiletype ruby
@@ -234,15 +263,14 @@ if has("autocmd")
   autocmd BufNewFile,BufRead *.rake set syntax=ruby
 
   " Python files
-  let NERDTreeIgnore = ['\.pyc$', '\~$', '\.rbc$']
-  autocmd BufNewFile,BufRead *.py set ts=2 sts=2 sw=2 expandtab
-
-endif
+  autocmd VimEnter * if exists(':NERDTree') | let g:NERDTreeIgnore = ['\.pyc$', '\~$', '\.rbc$'] | endif
+  autocmd FileType python setlocal ts=4 sts=4 sw=4 expandtab
+augroup END
 
 " move buffers
-map gn :bn<cr>
-map gp :bp<cr>
-map gd :bd<cr>
+nnoremap gn :bn<cr>
+nnoremap gp :bp<cr>
+nnoremap gd :bd<cr>
 
 " Open new split panes to right and bottom, which feels more natural
 set splitbelow
@@ -258,8 +286,11 @@ endif
 " -------------------------------------------------------------------
 
 " status bar colors
-au InsertEnter * hi statusline guifg=black guibg=#d7afff ctermfg=black ctermbg=magenta
-au InsertLeave * hi statusline guifg=black guibg=#8fbfdc ctermfg=black ctermbg=cyan
+augroup ui
+  autocmd!
+  autocmd InsertEnter * hi statusline guifg=black guibg=#d7afff ctermfg=black ctermbg=magenta
+  autocmd InsertLeave * hi statusline guifg=black guibg=#8fbfdc ctermfg=black ctermbg=cyan
+augroup END
 hi statusline guifg=black guibg=#8fbfdc ctermfg=black ctermbg=cyan
 
 " Status line
@@ -271,10 +302,10 @@ let g:currentmode={
     \ 'no' : 'Normal·Operator Pending',
     \ 'v'  : 'Visual',
     \ 'V'  : 'V·Line',
-    \ '^V' : 'V·Block',
+    \ "\<C-v>" : 'V·Block',
     \ 's'  : 'Select',
     \ 'S'  : 'S·Line',
-    \ '^S' : 'S·Block',
+    \ "\<C-s>" : 'S·Block',
     \ 'i'  : 'Insert',
     \ 'R'  : 'Replace',
     \ 'Rv' : 'V·Replace',
@@ -302,7 +333,7 @@ set statusline+=%=                                       " Right Side
 set statusline+=%2*\ col:\ %02v\                         " Colomn number
 set statusline+=%3*│                                     " Separator
 set statusline+=%1*\ ln:\ %02l/%L\ (%3p%%)\              " Line number / total lines, percentage of document
-set statusline+=%0*\ %{toupper(g:currentmode[mode()])}\  " The current mode
+set statusline+=%0*\ %{toupper(get(g:currentmode,mode(),mode()))}\  " The current mode
 hi User1 ctermfg=007 ctermbg=239 guibg=#4e4e4e guifg=#adadad
 hi User2 ctermfg=007 ctermbg=236 guibg=#303030 guifg=#adadad
 hi User3 ctermfg=236 ctermbg=236 guibg=#303030 guifg=#303030

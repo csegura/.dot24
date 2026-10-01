@@ -550,3 +550,16 @@ kill-path-word-forward() {
 dkb() {
     docker exec -it "$1" /bin/bash
 }
+
+
+# Make
+
+# Fuzzy-pick a Makefile target (reads `target: ## description` comments) and run it
+mk() {
+  local target
+  target=$(grep -E '^[a-zA-Z0-9_-]+:.*## ' Makefile 2>/dev/null \
+    | sed -E 's/^([a-zA-Z0-9_-]+):.*## (.*)/\1\t\2/' \
+    | fzf --with-nth=1,2 --delimiter='\t' --preview-window=hidden \
+    | cut -f1)
+  [[ -n "$target" ]] && make "$target"
+}
