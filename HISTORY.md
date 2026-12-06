@@ -26,3 +26,4 @@
 - Replace the `$mod+Shift+e` letter mode with a rofi power menu (`rofi/powermenu.sh`): a visible list, and a yes/no confirmation before logout, reboot and poweroff, because those ran immediately on one key press. The old mode stays on `$mod+Shift+Escape` as a fallback that does not depend on rofi.
 - Add a rofi quick settings menu on `$mod+Shift+s` (`rofi/settings.sh`: wifi via nmcli, bluetooth via bluetoothctl, audio via pavucontrol, display via autorandr profiles); the scripts live in the rofi config directory so `config.sh` links them with it.
 - Start `dunst` at login and bind `$mod+Print` to `flameshot gui`; both were installed but unused.
+- Fix `recipes/gpu.sh`: a plain `Device` section only became a secondary GPU device, so X still drove the screen with the intel driver (log: `intel(0): SNA initialized`, `DRISWRAST`) and kitty stayed on llvmpipe. Use an `OutputClass` that matches the `i915` kernel driver, as the stock `10-amdgpu.conf` does.
