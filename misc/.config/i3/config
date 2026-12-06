@@ -237,9 +237,9 @@ bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl -n1 set 5%- && 
 bindsym $mod+Shift+m exec --no-startup-id autorandr -l laptop
 bindsym $mod+Shift+n exec --no-startup-id autorandr -l external
 
-workspace $ws1 output DP1-1 eDP1
-workspace $ws2 output DP1-1 eDP1
-workspace $ws3 output DP1-1 eDP1
+workspace $ws1 output DP-1-1 eDP-1
+workspace $ws2 output DP-1-1 eDP-1
+workspace $ws3 output DP-1-1 eDP-1
 
 bindsym $mod+$alt+Left move workspace to output left
 bindsym $mod+$alt+Right move workspace to output right
