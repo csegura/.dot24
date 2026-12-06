@@ -327,6 +327,40 @@ New-Item -ItemType SymbolicLink -Path $link -Target $target
 if your Windows username differs from your WSL username, set
 `WT_WINDOWS_USER` before running it.
 
+## Desktop (i3)
+
+Configs are saved in `misc/.config/`: i3, i3status, kitty, rofi, autorandr,
+flameshot, htop, mc, gtk-3.0 and `mimeapps.list`.
+
+```
+bash recipes/scripts/i3wm.sh    # packages, then links the configs
+bash recipes/scripts/config.sh  # only link the configs
+bash recipes/gpu.sh             # Intel: use the modesetting driver (hardware GL)
+bash recipes/touchpad.sh        # tap to click
+```
+
+`config.sh` symlinks every entry of `misc/.config` to `~/.config`. An existing
+real file or directory is kept as `<name>.orig`, and the script stops if that
+`.orig` already exists. `gpu.sh` fixes kitty rendering on the CPU (`llvmpipe`);
+restart X after it.
+
+| Key | Action |
+| --- | --- |
+| `$mod+Return` | kitty |
+| `$mod+b` | Google Chrome |
+| `$mod+d` / `$mod+Shift+d` | rofi apps / commands |
+| `$mod+Tab` | rofi window switcher |
+| `$mod+Shift+e` | power menu (lock, suspend, logout, reboot, poweroff) |
+| `$mod+Shift+s` | quick settings (wifi, bluetooth, audio, display) |
+| `$mod+Shift+Escape` | power mode without rofi (fallback) |
+| `$mod+Escape` | lock screen |
+| `$mod+Print` | flameshot screenshot |
+| `$mod+Shift+m` / `$mod+Shift+n` | autorandr `laptop` / `external` |
+| `ctrl+plus`, `ctrl+minus`, `ctrl+0` | kitty font size up, down, reset |
+
+At i3 startup, `herdr` opens on workspace 1 and two kitty windows on workspace 4.
+The screen locks on suspend and after 10 minutes idle (`xss-lock`).
+
 ## Login screen
 
 Black and white LightDM login screen styled like a terminal: JetBrains Mono at

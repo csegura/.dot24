@@ -22,3 +22,7 @@
 - Add `$mod+b` to launch Google Chrome, the default browser, which `assign` already places on workspace 3.
 - Save autorandr, flameshot, htop, mc, gtk-3.0 and mimeapps.list under `misc/.config`, next to the i3, kitty and rofi configs, so one repo restores the desktop setup. Tokens and state (Code, google-chrome, gh, herdr, pulse, dconf, brightness) stay out.
 - Add `recipes/scripts/config.sh` to symlink every entry of `misc/.config` to `~/.config`, and call it from `i3wm.sh`, so the link logic exists once.
+- Add `recipes/gpu.sh` to force the Xorg `modesetting` driver on the Intel HD 620: the legacy `xserver-xorg-video-intel` driver asks for the `i965` Mesa driver, which Mesa 25 no longer ships, so X falls back to software GL (llvmpipe). kitty then renders on the CPU and used 100% of it, which made it feel slower than urxvt.
+- Replace the `$mod+Shift+e` letter mode with a rofi power menu (`rofi/powermenu.sh`): a visible list, and a yes/no confirmation before logout, reboot and poweroff, because those ran immediately on one key press. The old mode stays on `$mod+Shift+Escape` as a fallback that does not depend on rofi.
+- Add a rofi quick settings menu on `$mod+Shift+s` (`rofi/settings.sh`: wifi via nmcli, bluetooth via bluetoothctl, audio via pavucontrol, display via autorandr profiles); the scripts live in the rofi config directory so `config.sh` links them with it.
+- Start `dunst` at login and bind `$mod+Print` to `flameshot gui`; both were installed but unused.
