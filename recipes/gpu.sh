@@ -5,8 +5,9 @@ conf="/etc/X11/xorg.conf.d/20-modesetting.conf"
 
 sudo mkdir -p "$(dirname "$conf")"
 sudo tee "$conf" > /dev/null <<'CONF'
-Section "Device"
+Section "OutputClass"
     Identifier "Intel Graphics"
+    MatchDriver "i915"
     Driver "modesetting"
 EndSection
 CONF
