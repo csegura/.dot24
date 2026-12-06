@@ -213,7 +213,13 @@ mode "$mode_system" {
   bindsym Escape mode "default" 
 } 
 
-bindsym $mod+Shift+e mode "$mode_system"
+# rofi menus: power ($mod+Shift+e), quick settings ($mod+Shift+s); the mode above is the fallback
+bindsym $mod+Shift+e exec --no-startup-id ~/.config/rofi/powermenu.sh
+bindsym $mod+Shift+s exec --no-startup-id ~/.config/rofi/settings.sh
+bindsym $mod+Shift+Escape mode "$mode_system"
+
+# Screenshot
+bindsym $mod+Print exec --no-startup-id flameshot gui
 
 # Sound
 bindsym XF86AudioRaiseVolume exec "amixer -q sset Master,0 5%+ unmute"
@@ -254,6 +260,9 @@ exec_always --no-startup-id brightnessctl -m | cut -d, -f4 > ~/.config/brightnes
 # Lock on suspend and on idle (10 min)
 exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock -n -c 000000
 exec --no-startup-id xset s 600 5
+
+# Notifications
+exec --no-startup-id dunst
 
 # gnome-keyring
 exec --no-startup-id /usr/bin/gnome-keyring-daemon --start --components=ssh,secrets,pkcs11
