@@ -226,12 +226,9 @@ bindsym XF86AudioRaiseVolume exec "amixer -q sset Master,0 5%+ unmute"
 bindsym XF86AudioLowerVolume exec "amixer -q sset Master,0 5%- unmute"
 bindsym XF86AudioMute exec "amixer -q sset Master,0 toggle"
 
-# Bright (requires brightnessctl)
-set $refresh_i3status killall -SIGUSR1 i3status
-set $save_brightness brightnessctl -m | cut -d, -f4 > ~/.config/brightness && $refresh_i3status
-
-bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set 5%+ && $save_brightness
-bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl -n1 set 5%- && $save_brightness
+# Bright (requires brightnessctl; a script because i3 splits commands at commas)
+bindsym XF86MonBrightnessUp exec --no-startup-id ~/.config/i3/brightness.sh up
+bindsym XF86MonBrightnessDown exec --no-startup-id ~/.config/i3/brightness.sh down
 
 # Monitors (user autorandr)
 bindsym $mod+Shift+m exec --no-startup-id autorandr -l laptop
@@ -255,7 +252,7 @@ assign [class="^term-ws4$"] $ws4
 
 # .Xdefaults
 exec_always --no-startup-id xrdb merge ~/.Xdefaults 
-exec_always --no-startup-id brightnessctl -m | cut -d, -f4 > ~/.config/brightness
+exec_always --no-startup-id ~/.config/i3/brightness.sh
 
 # Lock on suspend and on idle (10 min)
 exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock -n -c 000000
@@ -265,7 +262,7 @@ exec --no-startup-id xset s 600 5
 exec --no-startup-id dunst
 
 # gnome-keyring
-exec --no-startup-id /usr/bin/gnome-keyring-daemon --start --components=ssh,secrets,pkcs11
+exec --no-startup-id "/usr/bin/gnome-keyring-daemon --start --components=ssh,secrets,pkcs11"
 
 # Start autocutsel to sync clipboards
 # exec --no-startup-id /usr/bin/autocutsel -f -s PRIMARY
