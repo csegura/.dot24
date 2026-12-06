@@ -16,9 +16,8 @@ else
   echo "fstab: NFS options not found, left unchanged"
 fi
 
-# Hardware GL: replace the old Device snippet with the OutputClass recipe
-sudo rm -f /etc/X11/xorg.conf.d/20-modesetting.conf
-bash "$(dirname "$(readlink -f "$0")")/gpu.sh"
+# Hardware GL: remove the legacy intel driver
+bash "$(dirname "$(readlink -f "$0")")/gpu_lenovo_x1_carbon.sh"
 
 # Disk space: apt cache and journal
 sudo apt clean

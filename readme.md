@@ -335,13 +335,13 @@ flameshot, htop, mc, gtk-3.0 and `mimeapps.list`.
 ```
 bash recipes/scripts/i3wm.sh    # packages, then links the configs
 bash recipes/scripts/config.sh  # only link the configs
-bash recipes/gpu.sh             # Intel: use the modesetting driver (hardware GL)
+bash recipes/gpu_lenovo_x1_carbon.sh  # Intel: use the modesetting driver (hardware GL)
 bash recipes/touchpad.sh        # tap to click
 ```
 
 `config.sh` symlinks every entry of `misc/.config` to `~/.config`. An existing
 real file or directory is kept as `<name>.orig`, and the script stops if that
-`.orig` already exists. `gpu.sh` fixes kitty rendering on the CPU (`llvmpipe`);
+`.orig` already exists. `gpu_lenovo_x1_carbon.sh` fixes kitty rendering on the CPU (`llvmpipe`);
 restart X after it.
 
 | Key | Action |
