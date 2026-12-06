@@ -327,6 +327,23 @@ New-Item -ItemType SymbolicLink -Path $link -Target $target
 if your Windows username differs from your WSL username, set
 `WT_WINDOWS_USER` before running it.
 
+## Login screen
+
+Black and white LightDM login screen styled like a terminal: JetBrains Mono at
+20 pt, white borders, no background image, no user avatar, and only the host
+name and clock in the top panel. The greeter config has no text color option,
+so the look comes from a GTK theme, `ascii-black`.
+
+```
+bash recipes/login-screen.sh
+```
+
+The script installs `recipes/login-screen/lightdm-gtk-greeter.conf` to
+`/etc/lightdm/` and the theme from `recipes/login-screen/ascii-black/` to
+`/usr/share/themes/`. It saves the original config as
+`lightdm-gtk-greeter.conf.orig` once. It applies at the next login screen. To
+undo, copy the `.orig` file back over `/etc/lightdm/lightdm-gtk-greeter.conf`.
+
 ## Utils
 
 ```

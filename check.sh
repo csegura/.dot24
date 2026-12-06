@@ -54,6 +54,11 @@ else
 fi
 echo ""
 
+echo "Login screen"
+check "lightdm greeter config" diff -q "$DOTFILES/recipes/login-screen/lightdm-gtk-greeter.conf" /etc/lightdm/lightdm-gtk-greeter.conf
+check "lightdm greeter theme" diff -q "$DOTFILES/recipes/login-screen/ascii-black/gtk-3.0/gtk.css" /usr/share/themes/ascii-black/gtk-3.0/gtk.css
+echo ""
+
 echo "Required tools"
 for cmd in zsh fzf fdfind batcat zoxide vim git tmux btop docker; do
   check "$cmd" command -v "$cmd"
