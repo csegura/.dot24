@@ -123,7 +123,7 @@ System
   dpkgsearch    Search packages
   installed     dpkg -l installed
   wiki          DNS TXT lookup (wp.dg.cx)
-  o             wsl open (cmd.exe /c start)
+  o             open with default app (WSL: cmd.exe start, Linux: xdg-open)
 
 Systemd
   sc            sudo systemctl

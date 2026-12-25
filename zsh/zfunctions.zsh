@@ -299,6 +299,15 @@ is_wsl() {
   return 1
 }
 
+# Open a file or URL with the default application (WSL: Windows, Linux: xdg-open).
+o() {
+  if is_wsl; then
+    cmd.exe /c start "$@"
+  else
+    xdg-open "$@" >/dev/null 2>&1 &!
+  fi
+}
+
 # Function to find the log file path based on a port number and tail it.
 # Assumes the process's standard error (2>) is redirected to the log file.
 showlog() {

@@ -28,3 +28,7 @@
 - Start `dunst` at login and bind `$mod+Print` to `flameshot gui`; both were installed but unused.
 - Fix `recipes/gpu.sh`: a plain `Device` section only became a secondary GPU device, so X still drove the screen with the intel driver (log: `intel(0): SNA initialized`, `DRISWRAST`) and kitty stayed on llvmpipe. Use an `OutputClass` that matches the `i915` kernel driver, as the stock `10-amdgpu.conf` does.
 - Add `recipes/system-fixes.sh` to apply the boot-check fixes in one run: make the unreachable NFS share on-demand (`noauto,x-systemd.automount,x-systemd.mount-timeout=10,nofail`) because `auto` delayed every boot by 90 s, redo the GPU config, free disk space (apt cache, journal) because root was 94% full, and install the icon theme dunst warns about. It needs sudo, so it is run by hand.
+
+## 2026-12-25
+
+- Replace the `o` alias (`cmd.exe /c start`) with a function in `zsh/zfunctions.zsh`: it uses `cmd.exe /c start` on WSL and `xdg-open` (detached) on Linux. An alias cannot pick a command by platform, and `cmd.exe` does not exist on native Linux hosts.
