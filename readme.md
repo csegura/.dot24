@@ -145,6 +145,7 @@ Tailscale
 History
   Ctrl+P        Previous history match
   Ctrl+N        Next history match
+  Ctrl+S        Stash current line to history, clear prompt (to-history)
 
 Movement (insert mode)
   Home          beginning-of-line
@@ -333,12 +334,39 @@ if your Windows username differs from your WSL username, set
 
 ## Sync local tools to another server
 
-`recipes/sync-local-tools.sh user@host [-n|--dry-run] [-v|--verbose]` pushes
+`recipes/sync-local-tools.sh user@host [-i|--key KEYFILE] [-n|--dry-run] [-v|--verbose]` pushes
 the personal CLI tools in `~/.local/bin` (`qnot`, `qnotes`, `qgpt`, `qgit`,
-`agent-log`, `minicalc`, `miniword`, `remd`) plus their config files/dirs
-(`~/.env.qnotes`, `~/.config/{qgpt,qgit,remd}/`, `~/.config/.env.{minicalc,miniword}`)
+`agent-log`, `minicalc`, `miniword`, `remd`, `agent-monitor`, `qtts`, `qklau`)
+plus their config files/dirs (`~/.env.qnotes`, `~/.config/{qgpt,qgit,remd,qtts,qklau}/`,
+`~/.config/qklau.env`, `~/.config/.env.{minicalc,miniword}`,
+`~/.local/share/qtts/models/`).
 to a target server over rsync/ssh, preserving relative paths. Missing
 local files are skipped with a warning rather than failing the whole run.
+
+`recipes/sync-agents.sh user@host [-i|--key KEYFILE] [-n|--dry-run] [-v|--verbose]` does the
+same for Claude Code (`~/.claude`), Codex CLI (`~/.codex`), and herdr
+(`~/.config/herdr/config.toml`) config —
+`CLAUDE.md`/`settings.json`/`agents/`/`commands/`/`skills/`/`hooks/`/etc.
+and `config.toml`/`hooks.json`/`rules/`/`skills/`/`memories/`. It
+deliberately skips session/project history, caches, logs, installed
+plugin payloads, sockets, and account/connection credentials
+(`.credentials.json`, `auth.json`, `herdr-gui/connections.json`) — the
+destination re-authenticates itself on first use.
+
+## GPU offload (Optimus laptops)
+
+`recipes/scripts/gpu-offload.sh [install|uninstall]` (also listed in
+`recipes/launcher.sh`) sets up NVIDIA PRIME render offload for muxless laptops where
+every display output is wired to the Intel GPU. It installs `mesa-utils`,
+`vulkan-tools`, `nvtop` and `ffmpeg`, creates `/usr/local/bin/prime-run`, and wraps
+`google-chrome-stable`, `google-chrome`, `obs`, `vlc` and `code` (if installed) in
+`/usr/local/bin` so `dmenu_run` and the terminal start them on the NVIDIA GPU.
+Launchers that call `/usr/bin/<app>` directly are not offloaded. Check it with
+`prime-run glxinfo -B | grep renderer` and `nvtop`.
+
+Do not make the NVIDIA GPU the primary X11 GPU on these laptops: the NVIDIA outputs
+are all disconnected, so the screens stay black (reverse PRIME needs extra `xrandr`
+setup and raises power use).
 
 ## Utils
 

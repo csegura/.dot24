@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # sync-local-tools.sh — push personal ~/.local/bin CLI tools + their configs
 # to another server over rsync/ssh.
-# Usage: sync-local-tools.sh user@host [-n|--dry-run] [-v|--verbose]
+# Usage: sync-local-tools.sh user@host [-i|--key KEYFILE] [-n|--dry-run] [-v|--verbose]
 
 set -euo pipefail
 
@@ -17,6 +17,9 @@ BINARIES=(
   minicalc
   miniword
   remd
+  agent-monitor
+  qtts
+  qklau
 )
 
 # ---------------------------------------------------------------------------
@@ -31,28 +34,40 @@ CONFIGS=(
   "${HOME}/.config/.env.minicalc"
   "${HOME}/.config/.env.miniword"
   "${HOME}/.config/remd/"
+  "${HOME}/.config/qtts/"
+  "${HOME}/.local/share/qtts/models/"
+  "${HOME}/.config/qklau/config.toml"
+  "${HOME}/.config/qklau/skills/"
+  "${HOME}/.config/qklau.env"
 )
 
 # ---------------------------------------------------------------------------
 # Args
 # ---------------------------------------------------------------------------
+usage() { echo "Usage: $0 user@host [-i|--key KEYFILE] [-n|--dry-run] [-v|--verbose]"; }
+
 if [[ $# -eq 0 ]]; then
-  echo "Usage: $0 user@host [-n|--dry-run] [-v|--verbose]"
+  usage
   exit 2
 fi
 
 REMOTE="$1"
 shift
 
+SSH_KEY=""
 DRY_RUN=false
 VERBOSE=false
-for arg in "$@"; do
-  case "$arg" in
-    -n|--dry-run) DRY_RUN=true  ;;
-    -v|--verbose) VERBOSE=true  ;;
-    *) echo "Unknown argument: $arg"; echo "Usage: $0 user@host [-n|--dry-run] [-v|--verbose]"; exit 2 ;;
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    -i|--key) SSH_KEY="$2"; shift 2 ;;
+    -n|--dry-run) DRY_RUN=true; shift ;;
+    -v|--verbose) VERBOSE=true; shift ;;
+    *) echo "Unknown argument: $1"; usage; exit 2 ;;
   esac
 done
+
+SSH_OPTS=()
+[[ -n "$SSH_KEY" ]] && SSH_OPTS+=(-i "$SSH_KEY")
 
 # ---------------------------------------------------------------------------
 # Colors & logging
@@ -79,6 +94,7 @@ log() {
 RSYNC_OPTS=(-a --info=progress2)
 $DRY_RUN && RSYNC_OPTS+=(--dry-run)
 $VERBOSE && RSYNC_OPTS+=(-v)
+[[ -n "$SSH_KEY" ]] && RSYNC_OPTS+=(-e "ssh -i $SSH_KEY")
 
 # ---------------------------------------------------------------------------
 # Start
@@ -87,13 +103,13 @@ $DRY_RUN && log WARN "DRY-RUN mode — no data will be transferred"
 log INFO "${BOLD}Sync started${RESET} → ${REMOTE}"
 
 log INFO "Checking SSH connectivity to ${REMOTE}..."
-if ! ssh -o ConnectTimeout=10 -o BatchMode=yes "$REMOTE" "exit 0" 2>/dev/null; then
+if ! ssh "${SSH_OPTS[@]}" -o ConnectTimeout=10 "$REMOTE" "exit 0"; then
   log ERROR "Cannot reach ${REMOTE}. Aborting."
   exit 1
 fi
 log OK "SSH connection OK"
 
-ssh "$REMOTE" 'mkdir -p ~/.local/bin ~/.config'
+ssh "${SSH_OPTS[@]}" "$REMOTE" 'mkdir -p ~/.local/bin ~/.config'
 
 SYNCED=0
 SKIPPED=0
@@ -129,7 +145,7 @@ for src in "${CONFIGS[@]}"; do
     continue
   fi
   dest_dir=$(dirname "${rel%/}")
-  ssh "$REMOTE" "mkdir -p '${dest_dir}'"
+  ssh "${SSH_OPTS[@]}" "$REMOTE" "mkdir -p '${dest_dir}'"
   if rsync "${RSYNC_OPTS[@]}" "$src" "${REMOTE}:${rel}"; then
     log OK "${rel} synced"
     SYNCED=$((SYNCED + 1))

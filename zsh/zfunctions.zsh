@@ -80,10 +80,16 @@ timer() {
 # killport 
 killport() {
   if [ -z "$1" ]; then
-    kport 
-  else
-    kill -9 $(lsof -ti:$1)
+    kport
+    return
   fi
+  local pids
+  pids=$(lsof -ti:$1)
+  if [ -z "$pids" ]; then
+    echo "killport: nothing listening on port $1" >&2
+    return 1
+  fi
+  kill -9 ${=pids}
 }
 
 

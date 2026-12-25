@@ -1,5 +1,101 @@
 # History
 
+## 2026-12-25 — Add agent-monitor, qtts, qklau to sync-local-tools.sh
+
+### Summary
+Added `agent-monitor`, `qtts` and `qklau` binaries plus their config. `qtts` was first left out because `~/.local/bin/qtts` was a symlink into a uv virtualenv with absolute paths. It is now a self-contained 54 MB bundle, so it is synced like the other tools. `qtts` still needs its model files in `~/.local/share/qtts/models/`, confirmed by `qtts doctor`.
+
+### Steps taken
+1. `recipes/sync-local-tools.sh` — added `agent-monitor`, `qtts`, `qklau` to `BINARIES`; added `~/.config/qtts/`, `~/.local/share/qtts/models/`, `~/.config/qklau/config.toml`, `~/.config/qklau/skills/` and `~/.config/qklau.env` to `CONFIGS`; removed the uv-install note
+2. `readme.md` — updated the sync-local-tools entry
+3. Dry-run against `adal`: 22 items synced, 0 skipped
+
+### Files modified
+- `recipes/sync-local-tools.sh`
+- `readme.md`
+
+### Summary
+Added `recipes/scripts/gpu-offload.sh`. Making NVIDIA the primary X11 GPU on akira (HP laptop, RTX A3000 + Intel UHD) gave black screens: all NVIDIA outputs (`DFP-0`..`DFP-4`) are disconnected because every display is wired to the Intel GPU. PRIME render offload keeps the displays on Intel and runs chosen applications on NVIDIA.
+
+### Steps taken
+1. `recipes/scripts/gpu-offload.sh` — `prime-run` plus wrappers in `/usr/local/bin` (first in `PATH`, so `dmenu_run` picks them up) for chrome, obs, vlc and code; wrappers carry a marker so `uninstall` removes only its own files
+2. `readme.md` — new "GPU offload" section with the limits and the warning against primary-GPU mode
+
+### Files modified
+- `recipes/scripts/gpu-offload.sh`
+- `readme.md`
+
+## 2026-10-29 — Move stash-to-history binding from Ctrl+O to Ctrl+S
+
+### Summary
+Moved the `to-history` widget (silently stashes the current line into history and clears the prompt) from Ctrl+O to Ctrl+S, freeing Ctrl+O back to zsh's default binding. Ctrl+S defaults to XON/XOFF terminal flow control (freezes the terminal until Ctrl+Q) rather than reaching zsh at all, so `stty -ixon` was needed first to actually free the key up.
+
+### Steps taken
+1. `zsh/zbindings.zsh` — added `[[ -t 0 ]] && stty -ixon` (guarded for non-interactive/non-tty shells) right above the binding, then changed `bindkey '^o' to-history` to `bindkey '^s' to-history`
+2. `readme.md` — added the Ctrl+S entry to the zsh History keybindings list (it had never been documented under its old Ctrl+O binding either)
+3. Verified via a live tmux session: Ctrl+S silently stashes the current line into history and clears the prompt (confirmed via `history | tail`), and the terminal stays fully responsive afterward — no XOFF freeze
+
+### Files modified
+- `zsh/zbindings.zsh`
+- `readme.md`
+
+## 2026-10-18 — Add herdr config to sync-agents.sh
+
+### Summary
+Added herdr config to `recipes/sync-agents.sh`. Found two gaps: `~/.codex/herdr-agent-state.sh` wasn't covered by `CODEX_CONFIG` (its `.claude/hooks/` counterpart already was, since `hooks/` syncs wholesale), and herdr's own config lives entirely outside `~/.claude`/`~/.codex` at `~/.config/herdr/config.toml` — the rest of that directory (logs, sockets, `.bak`, session state) is runtime noise, same "config only" rule already applied to `.claude`/`.codex`. `~/.config/herdr-gui/connections.json` (600-permissioned, likely connection details) excluded on the same precedent as account credentials.
+
+### Steps taken
+1. `recipes/sync-agents.sh` — added `herdr-agent-state.sh` to `CODEX_CONFIG`; added a new `HERDR_CONFIG` array (`~/.config/herdr/config.toml` only) with its own sync section and `mkdir -p ~/.config/herdr` in the pre-create step; updated the header comment
+2. `readme.md` — updated the description to mention herdr and the newly-excluded `herdr-gui/connections.json`
+3. Verified against `adal`: dry-run listed exactly 24 items (17 Claude + 6 Codex + 1 herdr); real run synced correctly; confirmed only `config.toml` landed in `~/.config/herdr/` on the target, with its own pre-existing logs/sockets/session state untouched
+
+### Files modified
+- `recipes/sync-agents.sh`
+- `readme.md`
+
+## 2026-10-17 — Add -i/--key flag to sync-agents.sh and sync-local-tools.sh
+
+### Summary
+Added an explicit SSH identity option to both sync scripts so a specific key can be targeted per-run instead of relying on `~/.ssh/config`/agent defaults — needed for hosts without a configured `Host` entry or with multiple keys.
+
+### Steps taken
+1. `recipes/sync-agents.sh` — added `-i|--key KEYFILE` to the arg parser (switched from a `for` loop to a `while`/`shift` loop to support a flag with a value), built an `SSH_OPTS` array and threaded it through the connectivity check and both `ssh ... mkdir -p` calls, and added `-e "ssh -i $SSH_KEY"` to `RSYNC_OPTS` when a key is given
+2. `recipes/sync-local-tools.sh` — same change, applied identically (its Binaries loop's `ssh`/`rsync` calls and the Configs loop's own `ssh ... mkdir -p` call both updated)
+3. `readme.md` — updated both usage lines
+4. Verified on both scripts: usage/unknown-flag error paths still exit 2; `-i ~/.ssh/nikita` dry-run against `adal` succeeds; a nonexistent key path produces ssh's own "Identity file ... not accessible" warning (proving the flag is actually wired through, not silently ignored)
+
+### Files modified
+- `recipes/sync-agents.sh`
+- `recipes/sync-local-tools.sh`
+- `readme.md`
+
+## 2026-10-14 — Fix sync scripts' SSH check rejecting password-only hosts
+
+### Summary
+`sync-agents.sh`/`sync-local-tools.sh` against a password-only host (no SSH key configured) failed immediately at the connectivity check with "Cannot reach ... Aborting", even though the host was reachable and the password was valid. Root cause: the check ran `ssh -o BatchMode=yes ...`, which disables all interactive prompts including password — it's meant to fail fast when no auth method works at all, but it also blocks legitimate password auth before it gets a chance to prompt. The actual rsync transfers later in each script never set `BatchMode`, so only this early gate was overly strict.
+
+### Steps taken
+1. `recipes/sync-agents.sh`, `recipes/sync-local-tools.sh` — dropped `-o BatchMode=yes` (and the `2>/dev/null` that was hiding the real ssh error) from the connectivity check in both, keeping `-o ConnectTimeout=10` so a genuinely unreachable host still fails fast
+2. Verified: an unreachable IP still fails in ~3s ("No route to host"); a password-only host now actually attempts auth instead of refusing instantly (confirmed via the askpass fallback path in a non-tty shell — a real terminal will show the normal password prompt)
+
+### Files modified
+- `recipes/sync-agents.sh`
+- `recipes/sync-local-tools.sh`
+
+## 2026-10-13 — Add sync-agents.sh for Claude Code + Codex CLI config
+
+### Summary
+Added a script to push Claude Code (`~/.claude`) and Codex CLI (`~/.codex`) config to another server, modeled on `recipes/sync-local-tools.sh`. Both directories are dominated by session/cache state (`~/.claude` 1.2G, `~/.codex` 4.1G total) rather than config, so the script uses an explicit allowlist — same style as `sync-local-tools.sh` — instead of syncing the directories wholesale: only `settings.json`/`CLAUDE.md`/`agents/`/`commands/`/`skills/`/`hooks/`/etc. and `config.toml`/`hooks.json`/`rules/`/`skills/`/`memories/`. Session/project history, caches, logs, installed plugin payloads, and account-level OAuth credentials (`.credentials.json`, `auth.json`) are deliberately excluded — the destination re-authenticates itself rather than inheriting this machine's login.
+
+### Steps taken
+1. `recipes/sync-agents.sh` — new script: `CLAUDE_CONFIG`/`CODEX_CONFIG` arrays, a shared `sync_item()` helper (both sections had identical per-item logic to `sync-local-tools.sh`'s config loop, so factored it out instead of duplicating), same flag parsing/logging/SSH-check/summary conventions as the existing script
+2. `readme.md` — documented the script under the existing "Sync local tools to another server" section
+3. Verified end-to-end against the real `adal` server: dry-run listed exactly the 22 allowlisted items with nothing from session/cache/credentials, real run synced all 22, confirmed `.credentials.json`/`auth.json` on the destination were untouched (not overwritten by the sync), and a second run was a clean no-op
+
+### Files modified
+- `recipes/sync-agents.sh` (new)
+- `readme.md`
+
 ## 2026-09-30 — Add rich `make <TAB>` completion (target list with descriptions)
 
 ### Summary

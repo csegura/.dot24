@@ -92,12 +92,24 @@ bindkey "^[^[[3~" kill-path-word
 # Sudo a command
 bindkey "^[s"  	    sudo-command-line 
 
+# Ctrl+S defaults to XON/XOFF flow control (freezes the terminal until
+# Ctrl+Q) — free it up so zsh can bind it instead.
+[[ -t 0 ]] && stty -ixon
+
 to-history() { print -S $BUFFER ; BUFFER= }
 zle -N to-history
-bindkey '^o' to-history
+bindkey '^s' to-history
 
 copy-buffer-to-clipboard() { print -rn -- "$BUFFER" | xclip -selection clipboard 2>/dev/null }
 zle -N copy-buffer-to-clipboard
 bindkey '^y' copy-buffer-to-clipboard
 bindkey '^E' fm-widget
 
+
+# Alt+Shift+S: speak the clipboard with qtts; press again to stop. Errors go to ~/.local/state/qtts/qtts.log
+speak-clipboard() { (( $+commands[qtts] )) && qtts clip --voice Luna --speed 1.2 --toggle &>/dev/null </dev/null &! }
+zle -N speak-clipboard
+bindkey '\eS' speak-clipboard
+
+# Alt+Shift+R: dictate with qstt; first press starts recording, second stops and inserts the text at the cursor
+[[ -r /mnt/e/prj/RH/qstt/shell/qstt.zsh ]] && source /mnt/e/prj/RH/qstt/shell/qstt.zsh
