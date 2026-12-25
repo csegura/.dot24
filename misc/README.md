@@ -137,13 +137,12 @@ Linux cheatsheet covering: networking, wifi, NFS/NTFS/CDROM mounts, vim
 (movement, buffers, splits, folds, diffs), serial ports, Wireguard,
 sysctl, sudo config, package management and more.
 
-### `i3_config.sh`
+### `.config/`
 
-Helper script for applying i3 window manager configuration.
-
-### `.config/i3/` and `.config/i3status/`
-
-i3 and i3status configuration files.
+Configs saved from `~/.config`: i3, i3status, kitty, rofi, autorandr, flameshot,
+htop, mc, gtk-3.0 and `mimeapps.list`. `recipes/scripts/config.sh` symlinks every
+entry to `~/.config` and keeps an existing real one as `.orig`;
+`recipes/scripts/i3wm.sh` installs the packages and calls it.
 
 ### `.dircolors`
 

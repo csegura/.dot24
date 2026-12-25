@@ -1,0 +1,10 @@
+configuration {
+  modi: "drun,run,window";
+  show-icons: false;
+  font: "JetBrains Mono 18";
+  display-drun: "app";
+  display-run: "run";
+  display-window: "win";
+}
+
+@theme "ascii"

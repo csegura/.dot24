@@ -16,3 +16,6 @@ node_modules/
 
 # Zsh
 .zcompdump
+
+# vim state
+.netrwhist

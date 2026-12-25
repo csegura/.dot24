@@ -1,0 +1,50 @@
+@import url("resource:///org/gtk/libgtk/theme/Adwaita/gtk-contained-dark.css");
+
+* {
+  font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace;
+  font-size: 20pt;
+  border-radius: 0;
+  box-shadow: none;
+  text-shadow: none;
+  background-image: none;
+  -gtk-icon-shadow: none;
+}
+
+window, #panel_window, #login_window {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+#login_window {
+  border: 2px solid #ffffff;
+  padding: 24px;
+}
+
+label, image {
+  color: #ffffff;
+}
+
+entry, button, combobox, combobox button, combobox *, menu, menuitem, popover {
+  background-color: #000000;
+  color: #ffffff;
+  border: 1px solid #ffffff;
+  caret-color: #ffffff;
+}
+
+entry:focus {
+  box-shadow: inset 0 0 0 1px #ffffff;
+}
+
+button:hover, button:focus, menuitem:hover, menuitem:selected {
+  background-color: #ffffff;
+  color: #000000;
+}
+
+button:hover label, button:focus label, menuitem:hover label {
+  color: #000000;
+}
+
+selection {
+  background-color: #ffffff;
+  color: #000000;
+}

@@ -1,0 +1,3 @@
+- [x] Plain black login screen (recipes/login-screen.sh)
+- [ ] Run `bash recipes/login-screen.sh` and check the result at the next login
+- [ ] Run `bash recipes/scripts/config.sh` to link the saved configs to `~/.config` (live i3, kitty and rofi are copies), reload i3 with `$mod+Shift+r`, install `brightnessctl` if missing, and test the brightness keys and `$mod+Escape`

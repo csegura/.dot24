@@ -124,7 +124,7 @@ System
   dpkgsearch    Search packages
   installed     dpkg -l installed
   wiki          DNS TXT lookup (wp.dg.cx)
-  o             wsl open (cmd.exe /c start)
+  o             open with default app (WSL: cmd.exe start, Linux: xdg-open)
 
 Systemd
   sc            sudo systemctl
@@ -339,8 +339,7 @@ the personal CLI tools in `~/.local/bin` (`qnot`, `qnotes`, `qgpt`, `qgit`,
 `agent-log`, `minicalc`, `miniword`, `remd`, `agent-monitor`, `qtts`, `qklau`)
 plus their config files/dirs (`~/.env.qnotes`, `~/.config/{qgpt,qgit,remd,qtts,qklau}/`,
 `~/.config/qklau.env`, `~/.config/.env.{minicalc,miniword}`,
-`~/.local/share/qtts/models/`).
-to a target server over rsync/ssh, preserving relative paths. Missing
+`~/.local/share/qtts/models/`) to a target server over rsync/ssh, preserving relative paths. Missing
 local files are skipped with a warning rather than failing the whole run.
 
 `recipes/sync-agents.sh user@host [-i|--key KEYFILE] [-n|--dry-run] [-v|--verbose]` does the
@@ -367,6 +366,57 @@ Launchers that call `/usr/bin/<app>` directly are not offloaded. Check it with
 Do not make the NVIDIA GPU the primary X11 GPU on these laptops: the NVIDIA outputs
 are all disconnected, so the screens stay black (reverse PRIME needs extra `xrandr`
 setup and raises power use).
+
+## Desktop (i3)
+
+Configs are saved in `misc/.config/`: i3, i3status, kitty, rofi, autorandr,
+flameshot, htop, mc, gtk-3.0 and `mimeapps.list`.
+
+```
+bash recipes/scripts/i3wm.sh    # packages, then links the configs
+bash recipes/scripts/config.sh  # only link the configs
+bash recipes/gpu_lenovo_x1_carbon.sh  # Intel: use the modesetting driver (hardware GL)
+bash recipes/touchpad.sh        # tap to click
+```
+
+`config.sh` symlinks every entry of `misc/.config` to `~/.config`. An existing
+real file or directory is kept as `<name>.orig`, and the script stops if that
+`.orig` already exists. `gpu_lenovo_x1_carbon.sh` fixes kitty rendering on the CPU (`llvmpipe`);
+restart X after it.
+
+| Key | Action |
+| --- | --- |
+| `$mod+Return` | kitty |
+| `$mod+b` | Google Chrome |
+| `$mod+d` / `$mod+Shift+d` | rofi apps / commands |
+| `$mod+Tab` | rofi window switcher |
+| `$mod+Shift+e` | power menu (lock, suspend, logout, reboot, poweroff) |
+| `$mod+Shift+s` | quick settings (wifi, bluetooth, audio, display) |
+| `$mod+Shift+Escape` | power mode without rofi (fallback) |
+| `$mod+Escape` | lock screen |
+| `$mod+Print` | flameshot screenshot |
+| `$mod+Shift+m` / `$mod+Shift+n` | autorandr `laptop` / `external` |
+| `ctrl+plus`, `ctrl+minus`, `ctrl+0` | kitty font size up, down, reset |
+
+At i3 startup, `herdr` opens on workspace 1 and two kitty windows on workspace 4.
+The screen locks on suspend and after 10 minutes idle (`xss-lock`).
+
+## Login screen
+
+Black and white LightDM login screen styled like a terminal: JetBrains Mono at
+20 pt, white borders, no background image, no user avatar, and only the host
+name and clock in the top panel. The greeter config has no text color option,
+so the look comes from a GTK theme, `ascii-black`.
+
+```
+bash recipes/login-screen.sh
+```
+
+The script installs `recipes/login-screen/lightdm-gtk-greeter.conf` to
+`/etc/lightdm/` and the theme from `recipes/login-screen/ascii-black/` to
+`/usr/share/themes/`. It saves the original config as
+`lightdm-gtk-greeter.conf.orig` once. It applies at the next login screen. To
+undo, copy the `.orig` file back over `/etc/lightdm/lightdm-gtk-greeter.conf`.
 
 ## Utils
 
