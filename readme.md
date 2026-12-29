@@ -13,7 +13,8 @@ Navigation
   1-9           cd +N (directory stack)
   cz            Zoxide fzf jumper
   proj          Project jumper (~/prj)
-  fm            fzf file manager (Ctrl+E to launch as widget)
+  fm            qfm file manager, fm_fzf if qfm is not installed (Ctrl+E)
+  fm_fzf        fzf file manager
 
 Files
   l             ls -al
@@ -336,11 +337,13 @@ if your Windows username differs from your WSL username, set
 
 `recipes/sync-local-tools.sh user@host [-i|--key KEYFILE] [-n|--dry-run] [-v|--verbose]` pushes
 the personal CLI tools in `~/.local/bin` (`qnot`, `qnotes`, `qgpt`, `qgit`,
-`agent-log`, `minicalc`, `miniword`, `remd`, `agent-monitor`, `qtts`, `qklau`)
+`agent-log`, `minicalc`, `miniword`, `remd`, `agent-monitor`, `agent-doc`, `qtts`, `qklau`)
 plus their config files/dirs (`~/.env.qnotes`, `~/.config/{qgpt,qgit,remd,qtts,qklau}/`,
 `~/.config/qklau.env`, `~/.config/.env.{minicalc,miniword}`,
-`~/.local/share/qtts/models/`) to a target server over rsync/ssh, preserving relative paths. Missing
+`~/.config/agent-doc/.env`, `~/.local/share/{qtts,qstt}/models/`) to a target server over rsync/ssh, preserving relative paths. Missing
 local files are skipped with a warning rather than failing the whole run.
+`qstt`'s binary is not copied (its uv virtualenv has absolute paths); install
+it on the destination from the qstt project.
 
 `recipes/sync-agents.sh user@host [-i|--key KEYFILE] [-n|--dry-run] [-v|--verbose]` does the
 same for Claude Code (`~/.claude`), Codex CLI (`~/.codex`), and herdr
@@ -351,6 +354,14 @@ deliberately skips session/project history, caches, logs, installed
 plugin payloads, sockets, and account/connection credentials
 (`.credentials.json`, `auth.json`, `herdr-gui/connections.json`) — the
 destination re-authenticates itself on first use.
+
+`recipes/sync-extensions.sh user@host [-i|--key KEYFILE] [--no-env] [-n|--dry-run] [-v|--verbose]`
+copies the Chrome extension folders (`fold_extension`, `qblock_extension`,
+`qgpt_extension`, `tts_extension`, from `/mnt/e/prj/RH`, or `$EXT_SRC_DIR`) to
+`~/ext/<name>/` on the target. It skips `.git`, `dist/` and `node_modules`, and
+copies `.env` files unless `--no-env` is given. On the target, load each folder
+once with `chrome://extensions` -> Developer mode -> Load unpacked; after a
+re-sync, press the reload icon on the extension.
 
 ## GPU offload (Optimus laptops)
 

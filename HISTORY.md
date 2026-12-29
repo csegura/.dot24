@@ -1,5 +1,94 @@
 # History
 
+## 2026-12-29 — Install qtts_r and qstt_r from req.sh, after asking
+
+### Summary
+`req.sh` installed neither Rust tool. Both repos are private and have no releases, so they are built from source with their own `make install`, only after a y/N question per tool. They are skipped in a non-interactive run, and reported at the end if the build fails. `qtts_r`'s `make install` replaces the Python `qtts` installed with uv; `qstt_r` replaces the old `qstt` symlink.
+
+### Steps taken
+1. `req.sh` — added `install_private_rust <repo> <binary> [apt deps]`: asks first, needs `cargo` and a `gh` login, installs the apt deps with `check_package`, clones with `git` over HTTPS using `gh` as credential helper, then runs `make install`
+2. `req.sh` — `gh repo clone` failed here because it uses SSH and GitHub rejects the SSH key, so the clone uses HTTPS with the `gh` credential helper
+3. `req.sh` — calls for `qtts_r` (libespeak-ng1, espeak-ng-data, pulseaudio-utils, wl-clipboard) and `qstt_r` (pulseaudio-utils, wl-clipboard, ffmpeg), with `QTTS_FAILED`/`QSTT_FAILED` warnings at the end
+4. Tested the no-terminal and answer-no paths, and the private clone plus `make -n install`; did not run a real install, to keep the working binaries
+
+### Files modified
+- `req.sh`
+- `HISTORY.md`
+
+## 2026-12-29 — Add sync-extensions.sh for the Chrome extensions
+
+### Summary
+The four personal Chrome extensions (fold, qblock, qgpt, tts) had no way to reach other computers. Chose the simplest option: rsync the source folders and load them unpacked, because it also works for the `.env` keys and the 43 MB tts `models/` that a Web Store package would not carry.
+
+### Steps taken
+1. `recipes/sync-extensions.sh` — same arguments as the other sync scripts (`-i`, `-n`, `-v`), plus `--no-env`; syncs each folder to `~/ext/<name>/` and excludes `.git`, `dist/`, `node_modules`
+2. `readme.md` — documented usage and the Load unpacked step
+3. Dry-run against `adal`: 4 extensions synced, 0 skipped
+
+### Files modified
+- `recipes/sync-extensions.sh` (new)
+- `readme.md`
+- `HISTORY.md`
+
+## 2026-12-28 — Install qv from its latest release in req.sh
+
+### Summary
+`req.sh` installed only qfm from its latest GitHub release. qv had no installer, so it was missing on new machines. Generalized the qfm installer into `install_release_deb <name>` and call it for both, so each gets the latest release `.deb` with checksum verification and a warning if it fails.
+
+### Steps taken
+1. `req.sh` — renamed `install_qfm` to `install_release_deb <name>` (no behavior change for qfm); added `install_release_deb qv || QV_FAILED=1`; added a QV_FAILED warning at the end of the script
+2. Verified the latest-release lookup and the qfm and qv `.deb` and checksum URLs for `amd64` (qfm v0.2.1, qv v0.1.0)
+
+### Files modified
+- `req.sh`
+- `HISTORY.md`
+
+## 2026-12-28 — Fix zfunctions.zsh parse error after reload
+
+### Summary
+`reload` (`source ~/.zshrc`) in a shell started before `645457d` failed with "defining function based on alias `o'" and "parse error near `()'". That commit removed the `o` alias from `zalias.zsh` and turned `o` into a function, but the running shell still held the old alias, and zsh refuses to define a function over an alias.
+
+### Steps taken
+1. `zsh/zfunctions.zsh` — added `unalias o 2>/dev/null` before `o()`, so re-sourcing clears a stale alias
+2. Verified: sourcing with the old alias present now defines `o` as a function; a fresh load is clean
+
+### Files modified
+- `zsh/zfunctions.zsh`
+- `HISTORY.md`
+
+## 2026-12-26 — Install qfm from req.sh
+
+### Summary
+`qfm` is now required software, so `req.sh` installs or upgrades it from the latest GitHub release with `curl`. A failure is repeated at the end of the run.
+
+### Files modified
+- `req.sh`
+- `misc/README.md`
+
+## 2026-12-26 — Use qfm for `fm`
+
+### Summary
+`fm` now runs `qfm`, a Rust file manager in `/mnt/e/prj/RH/qfm`, to get sorting, a hidden-file toggle, content search and git marks. The old fzf function is kept as `fm_fzf` and is used on hosts where `qfm` is not installed.
+
+### Files modified
+- `zsh/zfunctions.zsh`
+- `readme.md`
+
+## 2026-12-26 — Add qstt models and agent-doc to sync-local-tools.sh
+
+### Summary
+Added the qstt model directory (`~/.local/share/qstt/models/`, 631 MB) and the `agent-doc` binary with its `.env` (`~/.config/agent-doc/.env`) to `recipes/sync-local-tools.sh`. The qstt binary is not copied: `~/.local/bin/qstt` is a symlink into a uv virtualenv with absolute paths, so it must be installed on the destination from the qstt project. The agent-doc `.env` holds API keys and is copied as-is, the same as the other tools' `.env` files.
+
+### Steps taken
+1. `recipes/sync-local-tools.sh` — added `agent-doc` to `BINARIES`; added `~/.config/agent-doc/.env` and `~/.local/share/qstt/models/` to `CONFIGS`; comment explaining why the qstt binary is skipped
+2. `readme.md` — noted agent-doc, the agent-doc `.env`, the qstt models, and the manual qstt binary install
+3. Dry-run against `adal`: 25 items synced, 0 skipped
+
+### Files modified
+- `recipes/sync-local-tools.sh`
+- `readme.md`
+- `HISTORY.md`
+
 ## 2026-12-25 — Add agent-monitor, qtts, qklau to sync-local-tools.sh
 
 ### Summary

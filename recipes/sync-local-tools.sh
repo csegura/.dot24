@@ -18,6 +18,7 @@ BINARIES=(
   miniword
   remd
   agent-monitor
+  agent-doc
   qtts
   qklau
 )
@@ -36,10 +37,16 @@ CONFIGS=(
   "${HOME}/.config/remd/"
   "${HOME}/.config/qtts/"
   "${HOME}/.local/share/qtts/models/"
+  "${HOME}/.local/share/qstt/models/"
   "${HOME}/.config/qklau/config.toml"
   "${HOME}/.config/qklau/skills/"
   "${HOME}/.config/qklau.env"
+  "${HOME}/.config/agent-doc/.env"
 )
+
+# qstt's binary is not copied: ~/.local/bin/qstt is a symlink into a uv
+# virtualenv with absolute paths. Install it on the destination from the
+# qstt project.
 
 # ---------------------------------------------------------------------------
 # Args

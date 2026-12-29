@@ -161,7 +161,12 @@ bash ~/.dotfiles/req.sh
 
 Installs: `zsh`, `zsh-autosuggestions`, `zsh-syntax-highlighting`,
 `fd-find`, `fzf` (from git, apt version too old), `vim`, `bat`, `wget`,
-`zoxide`, `git`, `tmux`, `curl`, `jq`, `unzip`, `rgrc`, `btop`.
+`zoxide`, `git`, `tmux`, `curl`, `jq`, `unzip`, `rgrc`, `btop`, `ripgrep`, `sd`,
+and `qfm`.
+
+`qfm` (the `fm` file manager) comes from the latest release of
+`github.com/csegura/qfm`. It has packages for amd64 and arm64 (arm64 from 0.2.0).
+Run the script again to upgrade it.
 
 Also: symlinks dotfiles, sets zsh as default shell, scaffolds
 `~/.config/backup/backup.conf` from the example template.

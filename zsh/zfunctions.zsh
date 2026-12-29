@@ -202,8 +202,21 @@ cz() {
   fi
 }
 
-# fzf-based mini file manager
+# File manager: qfm (/mnt/e/prj/RH/qfm), or fm_fzf on hosts without it.
+# A child process cannot change the shell's folder, so qfm writes it to a file.
 fm() {
+    (( $+commands[qfm] )) || { fm_fzf "$@"; return }
+    local cwd_file code
+    cwd_file="$(mktemp)" || return
+    qfm --cwd-file "$cwd_file" "$@" < /dev/tty
+    code=$?
+    [[ -s "$cwd_file" ]] && cd -- "$(<"$cwd_file")"
+    command rm -f -- "$cwd_file"
+    return $code
+}
+
+# fzf-based mini file manager
+fm_fzf() {
     local dir="${1:-.}"
     dir="$(realpath "$dir")"
 
@@ -338,6 +351,7 @@ is_wsl() {
 }
 
 # Open a file or URL with the default application (WSL: Windows, Linux: xdg-open).
+unalias o 2>/dev/null
 o() {
   if is_wsl; then
     cmd.exe /c start "$@"
